@@ -5,9 +5,11 @@ import dic from './node_modules/dictionary-en-au/index.dic';
 import layout from './layout.html';
 import style from './style.css';
 import logo from './site/wattle.svg';
+import animation from './build/logo.webp';
+import still from './site/icon.png';
 const standalone=!!document.querySelector('meta[name=wattle-studio]'),app=standalone?'WattleWrite':document.title.includes('CineVault')?'CineVault':document.title.includes('FileWorks')?'FileWorks':'Iris';
 const host=document.createElement('div');host.id='wattle-studio';document.body.append(host);
-const root=host.attachShadow({mode:'open'});root.innerHTML='<style>'+style+'</style>'+layout.replace('__LOGO__',logo);
+const root=host.attachShadow({mode:'open'});root.innerHTML='<style>'+style+'</style>'+layout.replace('__LOGO__',standalone?'<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+still+'"><img width="48" height="48" alt="" src="'+animation+'"></picture>':logo);
 const q=s=>root.querySelector(s),id=s=>q('#'+s),ed=id('editor'),panel=id('panel'),sub=id('sub'),body=id('body'),box=id('content'),title=id('title'),goal=id('goal'),pen=id('pen');
 const store='wattle-v1:'+app+':',get=(key,d)=>{try{return JSON.parse(localStorage.getItem(store+key))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(store+k,JSON.stringify(v));return true}catch{status('Storage full or blocked. Export a copy.');return false}};
 const status=t=>id('status').textContent=t,click=(s,f)=>id(s).onclick=f,make=(p,tag,t)=>{let x=document.createElement(tag);x.textContent=t;p.append(x);return x},btn=(p,t,f,c='')=>{let b=make(p,'button',t);b.className=c;b.onclick=f;return b},bar=p=>{let x=make(p,'div','');x.className='bar';return x};
@@ -47,12 +49,21 @@ function inspect(t,full=true){
  run(/[^.!?\n]{65,}[.!?]?/g,'Sentence length',m=>m[0].trim().split(/\s+/).length>limit?null:m[0],'Consider two shorter sentences.');
  if(goal.value==='Professional'||goal.value==='Academic')run(/\b(?:gonna|wanna|kinda|stuff|things|awesome|lol)\b/gi,'Register',()=>null,'Try more precise wording.');
  if(goal.value==='Friendly')run(/\b(?:immediately|obviously|you must|as stated previously)\b/gi,'Tone',()=>null,'Consider a softer request.');
+ if(full){
+ run(/\b(could|would|should|might|must) (?:has|had) been\b/gi,'Verb phrase',m=>m[1]+' have been');
+ run(/\b(each|one|either|neither) of (the|these|those|our|your) ([a-z]+s) (are|have|were)\b/gi,'Agreement',m=>m[1]+' of '+m[2]+' '+m[3]+' '+({are:'is',have:'has',were:'was'})[m[4].toLowerCase()],'Check the singular subject.');
+ run(/\bless (people|items|mistakes|days|hours|words|problems|options)\b/gi,'Countable noun',m=>caps(m[0],'fewer '+m[1]));
+ run(/\b(?:revert back|return back|repeat again|advance planning|future plans|end result|final outcome|basic fundamentals|close proximity|free gift|past history|unexpected surprise)\b/gi,'Redundancy',m=>caps(m[0],m[0].toLowerCase().replace(/ back$| again$|advance |future |end |final |basic |close |free |past |unexpected /g,'')),'The second idea may already be implied.');
+ for(const pair of [['e-mail','email'],['web site','website'],['on-line','online'],['co-operation','cooperation'],['per cent','percent'],['organisation','organization'],['wellbeing','well-being'],['health care','healthcare']]){
+ const [a,b]=pair.map(x=>[...t.matchAll(new RegExp('\\b'+x+'\\b','ig'))]);if(a.length&&b.length)for(let m of (a[0].index<b[0].index?b:a))add(m,'Consistency',caps(m[0],a[0].index<b[0].index?pair[0]:pair[1]),'Match the first form used in this section.')}
+ for(let [a,b] of get('stylePairs',[])){for(let m of t.matchAll(new RegExp('(?<![\\p{L}\\p{N}])'+a.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','giu')))add(m,'My style',b,'Personal wording preference.')}
+ }
  return list.sort((a,b)=>a.at-b.at);
 }
 function check(t){for(let n=0;n<4;n++){let s=t,last=t.length;for(let i of inspect(t,false).reverse()){if(i.to==null||i.at+i.raw.length>last)continue;s=s.slice(0,i.at)+i.to+s.slice(i.at+i.raw.length);last=i.at}if(s===t)break;t=s}return {text:t}}
 function snapshot(){if(undo.at(-1)!==ed.value)undo.push(ed.value);if(undo.length>30)undo.shift();redo=[]}
 function set(t,history=true){if(history)snapshot();ed.value=t;update();render()}
-function update(){let n=(ed.value.match(/\S+/g)||[]).length;id('stats').textContent=n+' words · '+ed.value.length+' characters · '+Math.ceil(n/210)+' min';id('undo').disabled=!undo.length;id('redo').disabled=!redo.length;clearTimeout(working);if(mode.auto&&standalone)working=setTimeout(()=>save(false),1800)}
+function update(){let n=(ed.value.match(/\S+/g)||[]).length;id('stats').textContent=n+(mode.target?' / '+mode.target:'')+' words · '+ed.value.length+' characters · '+Math.ceil(n/210)+' min';id('undo').disabled=!undo.length;id('redo').disabled=!redo.length;clearTimeout(working);if(mode.auto&&standalone)working=setTimeout(()=>save(false),1800)}
 function undoStep(a,b){if(a.length){b.push(ed.value);set(a.pop(),false)}}
 click('undo',()=>undoStep(undo,redo));click('redo',()=>undoStep(redo,undo));
 ed.onbeforeinput=()=>{if(!anchor||Date.now()-anchor>1200)snapshot();anchor=Date.now()};
@@ -63,9 +74,13 @@ function render(){
  if(tab==='Library'){library();return}
  const t=ed.value;if(!t.trim()){make(box,'h2','A second pair of eyes');make(box,'p','Start a draft to see spelling, grammar and clarity suggestions here. You decide what changes.');btn(box,'Browse templates',templates);return}
  if(tab==='Insights'){insights(t);return}
- const issues=inspect(t.slice(0,40000));
+ let from=Math.min(reviewPage,Math.floor((t.length-1)/40000))*40000;
+ if(t.length>40000){let row=bar(box);for(let i=0;i<t.length;i+=40000)btn(row,'Part '+(1+i/40000),()=>{reviewPage=i/40000;render()},i===from?'green':'')}
+ const all=inspect(t.slice(from,from+40000)).map(x=>({...x,at:x.at+from}));
+ let issues=all;
+ if(all.length){let f=make(box,'select','');f.setAttribute('aria-label','Filter suggestions');for(let k of ['All suggestions',...new Set(all.map(x=>x.type))])make(f,'option',k);if([...f.options].some(o=>o.value===category))f.value=category;else category='All suggestions';f.onchange=()=>{category=f.value;render()};if(category!=='All suggestions')issues=all.filter(i=>i.type===category)}
  make(box,'h2',issues.length?issues.length+(issues.length===120?'+':'')+' to review':'No further flags');
- if(t.length>40000)make(box,'p','Review covers the first 40,000 characters. Split long documents for a full pass.');
+ if(t.length>40000)make(box,'p','Reviewing characters '+(from+1)+' to '+Math.min(t.length,from+40000)+'. Check sentences at section boundaries manually.');
  if(!issues.length)make(box,'p','No issues found by these rules. Read once more for meaning.');
  const safe=issues.filter(i=>i.safe);if(safe.length)btn(box,'Fix spacing & capitals ('+safe.length+')',()=>{let s=t;for(let i of safe.reverse())s=s.slice(0,i.at)+i.to+s.slice(i.at+i.raw.length);set(s)});
  for(let i of issues){let a=make(box,'article','');make(a,'strong',i.type);let p=make(a,'p',t.slice(Math.max(0,i.at-20),i.at));make(p,'mark',i.raw.slice(0,95));p.append(t.slice(i.at+i.raw.length,i.at+i.raw.length+20));
@@ -122,7 +137,7 @@ function settings(){popup('Writing tools');btn(body,'Templates',templates);btn(b
  for(let [k,n]of [['night','Dark mode'],['large','Large text'],['plain','Spaced type'],['passive','Passive alerts'],['clarity','Clarity checks'],...(standalone?[['auto','Autosave locally']]:[])]){let on=()=>mode[k]??['passive','clarity'].includes(k);let b=btn(body,n+': '+(on()?'on':'off'),()=>{mode[k]=!on();b.textContent=n+': '+(on()?'on':'off');appearance();render();update()})}
  make(body,'h3','Connected apps');
  btn(body,'Prompt for Iris',async()=>{try{await navigator.clipboard.writeText('Please rewrite this in a '+goal.value.toLowerCase()+' tone. Preserve all meaning and names. Return the revision separately:\n\n'+ed.value);sub.close();status('Prompt copied. Paste into Iris only if you want to share it.')}catch{status('Clipboard unavailable.')}});
- for(const [n,u]of Object.entries({'Open Iris':'iris/','FileWorks':'iris/fileworks/','CineVault':'cinevault/','Google tools':'iris/#google','Get all apps':'wattlewrite/install/'}))btn(body,n,()=>window.open('https://ebenappel.github.io/'+u,'_blank','noopener'));
+ for(const [n,u]of Object.entries({'Open Iris':'iris/','FileWorks':'iris/fileworks/','CineVault':'cinevault/','Google tools':'iris/#google','Get all apps':'wattlesuite/install/'}))btn(body,n,()=>window.open('https://ebenappel.github.io/'+u,'_blank','noopener'));
  make(body,'p','Checks run locally. Saved drafts use this app’s storage, not an account. Speech playback uses the device voice service. Avoid using it with confidential text.') }
 click('tools',settings);
 function showToday(){document.querySelector('[data-v="today"]')?.click()}
@@ -131,7 +146,9 @@ function show(s){if(standalone){if(typeof s==='string'&&s)change(s,'Shared text'
  if(panel.open)return;target=typeof s==='string'?null:eligible(last)?last:null;original=target?.value||'';current='';tab='Review';undo=[];redo=[];ignore.clear();pen.hidden=true;id('apply').hidden=!target;id('close').hidden=false;panel.showModal();set(typeof s==='string'?s:original,false)}
 click('apply',()=>{if(!eligible(target)||original!==target.value)return status('The original changed. Copy instead.');target.value=ed.value;for(let e of ['input','change'])target.dispatchEvent(new Event(e,{bubbles:true}));panel.close();target.focus()});click('close',()=>panel.close());
 panel.onclose=()=>{if(window.speechSynthesis)speechSynthesis.cancel();if(ticker)id('timer').click();panel.classList.remove('quiet');id('focus').textContent='Focus';ed.value='';title.value='Untitled draft';undo=[];redo=[];original='';target=null;clearTimeout(timer)};
-window.IrisWrite={open:show,check,load};appearance();
+let category='All suggestions',reviewPage=0;
+// EXTENSIONS
+window.IrisWrite={open:show,check,load,dictated};appearance();
 if(standalone){panel.show();update();render();const params=new URLSearchParams(location.search);let shared=[params.get('title'),params.get('text'),params.get('url')].filter(Boolean).join('\n');if(shared){history.replaceState(null,'',location.pathname);show(shared)}if(location.hash==='#sample')id('sample').click();if(location.hash==='#library')choose('Library');if(location.hash==='#tools')settings()}
 else{addEventListener('focusin',e=>{if(panel.open)return;last=eligible(e.target)?e.target:null;pen.hidden=!last});addEventListener('focusout',()=>setTimeout(()=>{if(!panel.open&&!eligible(document.activeElement))pen.hidden=true},250));pen.onpointerdown=e=>e.preventDefault();pen.onclick=()=>show();if(location.hash==='#write')show('')}
 addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyW'){e.preventDefault();show()}if(panel.open&&(e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();save()}});

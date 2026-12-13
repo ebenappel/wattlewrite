@@ -1,6 +1,6 @@
-# Wattle Suite Windows publisher signing 1.0.1
+# Wattle Suite Windows publisher signing 1.1.0
 
-This is a build tool, not an app update. It does not replace the public downloads. No certificate, private key or account password is included. The app versions remain WattleWrite 1.0.0, Iris 3.2.0, FileWorks 3.5.0 and CineVault v194.
+This is a build tool, not an app update. It does not replace the public downloads. No certificate, private key or account password is included. Inputs: WattleWrite 1.1.0, Iris 3.3.0, FileWorks 3.6.0 and CineVault v195.
 
 ## On the publisher's Windows PC
 

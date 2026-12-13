@@ -1,27 +1,27 @@
-# Wattle Suite 1.0.0 | 13 December 2026, Canberra
+Wattle Suite 1.1.0 | 13 December 2026 | Personal test release
 
-[Install or open any app](https://ebenappel.github.io/wattlewrite/install/)
+Welcome to the Wattle Suite Installation Hub
+https://ebenappel.github.io/wattlesuite/install/
+Animated invitation: https://ebenappel.github.io/wattlesuite/avatar/
 
-## [WattleWrite 1.0.0](https://ebenappel.github.io/wattlewrite/)
+Use the installation hub for the currently published versions.
 
-Check Australian spelling, review suggested edits, save local drafts and export text or DOCX. [Android](https://github.com/ebenappel/wattlewrite/releases/download/wattle-1.0.0/WattleWrite-1.0.0.apk) | [Windows](https://github.com/ebenappel/wattlewrite/releases/download/wattle-1.0.0/WattleWrite-1.0.0-Setup.exe)
+Start with WattleWrite. Back up existing work first. You only need ONE copy of each app.
 
-## [Iris 3.2.0](https://ebenappel.github.io/iris/)
+ANDROID: Extract the chosen Android ZIP and open the APK. If using the full suite ZIP, the APK is in Android. Review the update prompt. Keep your old installation if Android refuses an update. Do not delete your data. The four APKs passed signature checks against the earlier builds.
 
-Open Write, enter one task per line, then choose Tools > Add lines to Today. [Android](https://github.com/ebenappel/iris/releases/download/wattle-1.0.0/Iris-3.2.0.apk) | [Windows](https://github.com/ebenappel/iris/releases/download/wattle-1.0.0/Iris-3.2.0-Setup.exe)
+WINDOWS: Extract the complete app folder somewhere permanent. Open index.html for the simplest option. The optional unsigned launcher opens that local page in Edge or Chrome. See Windows.txt in the app folder for desktop shortcuts. These are portable, not signed Setup installers. Keep the existing installed app until you have exported and checked your data. The publisher kit is for the maintainer only. It requires a trusted Windows code-signing certificate.
 
-## [FileWorks 3.5.0](https://ebenappel.github.io/iris/fileworks/)
+WEB: Web contains each numbered HTML and the same source as a text copy. Connected actions may need a hosted origin, existing accounts and network access. Storage is separate between Android, file paths and hosted apps.
 
-Open Write > Tools > Compare & merge to append new lines from a second version. [Android](https://github.com/ebenappel/iris/releases/download/wattle-1.0.0/FileWorks-3.5.0.apk) | [Windows](https://github.com/ebenappel/iris/releases/download/wattle-1.0.0/FileWorks-3.5.0-Setup.exe)
+WATTLEWRITE 1.1.0: The animated header respects reduced motion. The launcher and shortcut use a 3D still. Choose Improve for summarising, plain English, snippets, wording preferences, action items, spelling reports, text cleanup, outline, target and saved-draft backup. Select a passage first to limit text transformations. Review changes before accepting. Dictate is in the Android toolbar and depends on your speech service. The speech service may process audio online. Backup JSON is not encrypted. Store it privately.
 
-## [CineVault v194](https://ebenappel.github.io/cinevault/)
+IRIS 3.3.0: Today > Plan my day. Set priorities, tags, dates and checklist steps. Export dated tasks as an all-day calendar file. No automatic alerts are scheduled by this action.
 
-Enter one film per line in Write. Tools > Pick a film searches the catalogue for a random choice. [Android](https://github.com/ebenappel/cinevault/releases/download/wattle-1.0.0/CineVault-v194.apk) | [Windows](https://github.com/ebenappel/cinevault/releases/download/wattle-1.0.0/CineVault-v194-Setup.exe)
+FILEWORKS 3.6.0: Batch organiser > Choose files. Preview new names, optionally skip exact duplicates and download the ZIP. Original files stay untouched. Maximum 100 original files and 12 MB total.
 
-## Using the suite
+CINEVAULT v195: Catalogue > Movie night, near the catalogue filters. Use your existing filters first, shortlist or randomly choose from matches, then save the list or export an all-day calendar file. Save the shortlist before closing. No ratings or watch data are changed.
 
-Back up each existing app first. On Android open the signed APK, or extract it from the Android ZIP first. Review Android’s installation prompt. Keep the existing installation if an update is refused. On Windows extract the ZIP and run Setup only if you trust the unsigned publisher. Use Start > Wattle Suite for online shortcuts or Iris voice. Local windows use Edge or Chrome and the installed HTML. Use online mode for browser OAuth. Each storage context is separate. Export important data before uninstalling.
+EMAIL: Extract the signature folder. Open Email-signature.html and copy its rendered contents into your email signature settings. Use the static copy if your mail client blocks animation. No email account was modified.
 
-In the other apps use Write on Android or Alt + Shift + W in a browser. In WattleWrite use Save draft, then Library. Suggestions are local rules, not a guarantee. Review edits. DOCX imports focus on text, not page fidelity. Drafts are not a secure vault. Do not store secrets.
-
-No token is needed for public downloads or offline checks. Optional AI, private sync, notifications and Google actions retain their own setup. No personal token or signing key is distributed. Awaiting device testing.
+Tests: mobile Chromium and desktop file-page tests, Android signature and package checks, Windows build and input checks. Physical Android installation, Windows shell behaviour, speech provider, calendar import, Android system splash and signing on Windows await device testing. Keep your original data and previous versions.

@@ -8,21 +8,30 @@
 package au.iris.wattlewrite;
 
 public final class R {
+  public static final class animator {
+    public static final int tilt=0x7f010000;
+  }
   public static final class drawable {
-    public static final int appicon=0x7f010000;
-    public static final int bell=0x7f010001;
-    public static final int card=0x7f010002;
+    public static final int appicon=0x7f020000;
+    public static final int bell=0x7f020001;
+    public static final int bloom=0x7f020002;
+    public static final int card=0x7f020003;
+    public static final int intro=0x7f020004;
+    public static final int raised=0x7f020005;
   }
   public static final class id {
-    public static final int notes=0x7f020000;
-    public static final int quick=0x7f020001;
-    public static final int title=0x7f020002;
-    public static final int write=0x7f020003;
+    public static final int notes=0x7f030000;
+    public static final int quick=0x7f030001;
+    public static final int title=0x7f030002;
+    public static final int write=0x7f030003;
   }
   public static final class layout {
-    public static final int tile=0x7f030000;
+    public static final int tile=0x7f040000;
+  }
+  public static final class style {
+    public static final int WriteTheme=0x7f050000;
   }
   public static final class xml {
-    public static final int widget=0x7f040000;
+    public static final int widget=0x7f060000;
   }
 }

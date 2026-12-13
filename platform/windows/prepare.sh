@@ -1,6 +1,6 @@
 set -eu
 cd "$(dirname "$0")"
-kit=Windows-Signing-1.0.1
+kit=Windows-Signing-1.1.0
 test ! -e "$kit" || { echo "Move the existing signing kit before rebuilding."; exit 1; }
 mkdir -p "$kit/build"
 cp package.nsi site/platform/windows/* "$kit/"
@@ -17,10 +17,10 @@ while read app ver src path;do
  fi
  printf '%s,%s,%s\n' "$app" "$ver" "$path" >> "$kit/apps.csv"
 done <<END
-WattleWrite 1.0.0 site wattlewrite
-Iris 3.2.0 /tmp/pub iris
-FileWorks 3.5.0 /tmp/pub/fileworks iris/fileworks
-CineVault v194 /tmp/cv cinevault
+WattleWrite 1.1.0 site wattlewrite
+Iris 3.3.0 /tmp/pub iris
+FileWorks 3.6.0 /tmp/pub/fileworks iris/fileworks
+CineVault v195 /tmp/cv cinevault
 END
 (cd "$kit" && find build -type f -print0 | sort -z | xargs -0 sha256sum > inputs.sha256)
 echo "Prepared $kit. On Windows run Sign-Suite.ps1 to create verified release installers."
