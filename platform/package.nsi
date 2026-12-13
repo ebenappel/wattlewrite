@@ -1,4 +1,8 @@
 Unicode true
+!ifndef WATTLE_SIGN
+ !error "Use Sign-Suite.ps1. Unsigned packaging is disabled."
+!endif
+!uninstfinalize 'powershell.exe -NoProfile -NonInteractive -File "Sign-File.ps1" "%1"' = 0
 RequestExecutionLevel user
 Name "${APP} ${VER}"
 Icon "build\wattle.ico"
