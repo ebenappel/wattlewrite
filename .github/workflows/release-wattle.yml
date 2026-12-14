@@ -1,0 +1,152 @@
+name: Release WattleWrite
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 2.0.0)'
+        required: false
+        default: '2.0.0'
+  push:
+    tags:
+      - 'wattle-*'
+
+permissions:
+  contents: write
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      ver: ${{ steps.v.outputs.ver }}
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - id: v
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/wattle-* ]]; then
+            TAG="${{ github.ref_name }}"
+            VER="${TAG#wattle-}"
+          else
+            VER="${{ inputs.version || '2.0.0' }}"
+            TAG="wattle-${VER}"
+          fi
+          echo "ver=${VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+  build-android:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Ensure Android SDK 35 & Build Tools 35.0.0
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK/build-tools/35.0.0" ] || [ ! -d "$SDK/platforms/android-35" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35"
+          fi
+
+      - name: Verify single-file HTML
+        run: node platform/build.mjs
+
+      - name: Build & sign Android APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          mkdir -p dist
+          VER="${{ needs.meta.outputs.ver }}"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/wattle-release.keystore
+            export WATTLE_KEYSTORE=/tmp/wattle-release.keystore
+            export WATTLE_KS_PASS="$KS_PASS"
+            export WATTLE_KS_ALIAS="$KS_ALIAS"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 not set; building with an ephemeral debug keystore."
+          fi
+          bash platform/build-apk.sh /tmp/apk-build "dist/WattleWrite-${VER}.apk"
+          zip -j "dist/WattleWrite-${VER}-Android.zip" "dist/WattleWrite-${VER}.apk" README.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-artifacts
+          path: |
+            dist/WattleWrite-*.apk
+            dist/WattleWrite-*-Android.zip
+
+  build-windows:
+    needs: meta
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify single-file HTML
+        run: node platform/build.mjs
+
+      - name: Compile Windows portable launcher & package ZIP
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.meta.outputs.ver }}"
+          $stage = "dist\WattleWrite"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          cmd /c "platform\windows\Build-Launcher.cmd $stage\WattleWrite.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item index.html, Dictionary-licence.txt, fflate-licence.txt, nspell-licence.txt, README.md, platform\Shortcut.ps1 -Destination $stage
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\WattleWrite-$ver-Windows.zip" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: dist/WattleWrite-*-Windows.zip
+
+  publish-release:
+    needs: [meta, build-android, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums & publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${{ needs.meta.outputs.ver }}"
+          TAG="${{ needs.meta.outputs.tag }}"
+          cd dist
+          sha256sum "WattleWrite-${VER}.apk" "WattleWrite-${VER}-Android.zip" "WattleWrite-${VER}-Windows.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "WattleWrite-${VER}.apk" \
+              "WattleWrite-${VER}-Android.zip" \
+              "WattleWrite-${VER}-Windows.zip" \
+              SHA256SUMS.txt \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "WattleWrite-${VER}.apk" \
+              "WattleWrite-${VER}-Android.zip" \
+              "WattleWrite-${VER}-Windows.zip" \
+              SHA256SUMS.txt \
+              --title "WattleWrite ${VER}" \
+              --notes "Automated WattleWrite ${VER} release (Android APK, Android ZIP, Windows portable ZIP, and SHA-256 checksums)."
+          fi
