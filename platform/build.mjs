@@ -16,6 +16,7 @@ const still = 'data:image/png;base64,' + iconB64;
 const editorSrc = fs.readFileSync(path.join(__dirname, 'editor.js'), 'utf8');
 const featuresSrc = fs.readFileSync(path.join(__dirname, 'features.js'), 'utf8');
 const appsSrc = fs.readFileSync(path.join(__dirname, 'apps.js'), 'utf8');
+const templatesSrc = fs.readFileSync(path.join(__dirname, 'templates.js'), 'utf8');
 
 // Strip ES import lines from editor.js and splice features.js + apps.js at // EXTENSIONS
 const appBody = editorSrc
@@ -51,6 +52,7 @@ const bundle = [
  'const style=' + safeJson(style) + ';',
  'const logo=' + safeJson(logo) + ';',
  'const still=' + safeJson(still) + ';',
+ templatesSrc.replace(/<\//g, '<\\/'),
  appBody.replace(/<\//g, '<\\/'),
  '})();'
 ].join('\n');

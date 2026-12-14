@@ -413,6 +413,12 @@ function toggleSwitcher(anchorBtn){
   b.onclick=()=>{closeMenus();window.open(url,'_blank','noopener')};
  }
  make(menu,'div').className='sw-sep';
+ const bTpl=make(menu,'button');bTpl.type='button';bTpl.className='sw-item';
+ bTpl.innerHTML='<span class="sw-badge" style="background:#0d6e5a">T</span><div><b>Templates (200)</b><span>Australian English templates</span></div>';
+ bTpl.onclick=()=>{closeMenus();openTemplatesModal()};
+ const bProf=make(menu,'button');bProf.type='button';bProf.className='sw-item';
+ bProf.innerHTML='<span class="sw-badge" style="background:#b45309">M</span><div><b>My Details</b><span>Auto-fill name, address &amp; contact</span></div>';
+ bProf.onclick=()=>{closeMenus();openProfileModal()};
  const bBridge=make(menu,'button');bBridge.type='button';bBridge.className='sw-item';
  bBridge.innerHTML='<span class="sw-badge" style="background:#0d6e5a">G</span><div><b>Google Bridge</b><span>'+(getBridge().url?'Connected':'Set up Drive sync')+'</span></div>';
  bBridge.onclick=()=>{closeMenus();bridgeSettings()};
@@ -477,16 +483,95 @@ const TEMPLATES=[
   text:'[Organisation Name]\n[ABN / Reference: Optional]\n'+todayAU()+'\n\n[Recipient Name]\n[Organisation]\n[Email / Address]\n\nSubject: [Clear Business Subject]\n\nDear [Name],\n\nFollowing our discussion on [date], I am writing to confirm [key agreement, proposal, or update].\n\nKey details:\n- Scope: [summary]\n- Timeline: [dates]\n- Next step: [action]\n\nPlease let me know if any details need adjustment.\n\nKind regards,\n\n[Your Name]\n[Role Title]'}
 ];
 
+const REG_MAP={formal:'formal-letter',ndis:'ndis-summary',journal:'journal-daily',outline:'doc-outline',resume:'resume-au',cover:'cover-letter',business:'business-letter'};
+function getProfile(){
+ try{return Object.assign({fullName:'',address:'',phone:'',email:''},JSON.parse(localStorage.getItem('wattle_profile'))||{})}
+ catch{return {fullName:'',address:'',phone:'',email:''}}
+}
+function saveProfile(p){
+ try{localStorage.setItem('wattle_profile',JSON.stringify(p));return true}
+ catch{status('Storage full or blocked.');return false}
+}
+function openProfileModal(){
+ popup('My Details');
+ const p=getProfile();
+ make(body,'p','Saved locally in your browser (localStorage). Auto-fills {{FULL_NAME}}, {{ADDRESS}}, {{PHONE}}, {{EMAIL}} and {{DATE_AU}} when you open any template.');
+ const fName=field('Full name',p.fullName);fName.id='ww-prof-name';fName.placeholder='e.g. Alex Citizen';
+ const fAddr=field('Address',p.address);fAddr.id='ww-prof-addr';fAddr.placeholder='e.g. 12 Wattle St, Sydney NSW 2000';
+ const fPhone=field('Phone',p.phone,'tel');fPhone.id='ww-prof-phone';fPhone.placeholder='e.g. 0400 123 456';
+ const fEmail=field('Email',p.email,'email');fEmail.id='ww-prof-email';fEmail.placeholder='e.g. alex@example.com.au';
+ btn(body,'Save My Details',()=>{
+  const next={fullName:fName.value.trim(),address:fAddr.value.trim(),phone:fPhone.value.trim(),email:fEmail.value.trim()};
+  if(saveProfile(next)){sub.close();status('My Details saved locally.')}
+ },'green');
+ btn(body,'Clear details',()=>{
+  if(confirm('Clear your saved My Details from this device?')){
+   localStorage.removeItem('wattle_profile');sub.close();status('My Details cleared.');
+  }
+ },'danger');
+}
+function openTemplateById(tid){
+ const reg=window.WATTLE_TEMPLATES;
+ if(!reg)return;
+ const rendered=reg.render(tid,getProfile());
+ sub.close();
+ openInEditor({id:'',title:rendered.title,text:rendered.text,html:rendered.html??null,source:'This device',driveId:''});
+}
+let tplCat='All';
+function openTemplatesModal(){
+ const reg=window.WATTLE_TEMPLATES;
+ if(!reg)return alert('Templates registry unavailable.');
+ popup('Australian English Templates (200)');
+ const prof=getProfile();
+ const barTop=make(body,'div');barTop.className='tpl-toolbar';
+ const qIn=make(barTop,'input');qIn.type='search';qIn.id='ww-tpl-search';qIn.placeholder='Search 200 templates (letter, NDIS, resume, list…)';qIn.setAttribute('aria-label','Search templates');
+ btn(barTop,prof.fullName?'Edit My Details':'My Details',openProfileModal,'chip-btn');
+ const chips=make(body,'div');chips.className='tpl-chips';
+ const list=make(body,'div');list.className='tpl-list';
+ const countInfo=make(body,'p');countInfo.style.order='-1';
+
+ function draw(){
+  chips.replaceChildren();list.replaceChildren();
+  const cats=['All',...reg.categories];
+  if(!cats.includes(tplCat))tplCat='All';
+  for(const c of cats){
+   const cb=make(chips,'button',c==='All'?'All ('+reg.forApp('wattlewrite').length+')':c);
+   cb.type='button';cb.className='tpl-chip';cb.setAttribute('aria-pressed',String(c===tplCat));
+   cb.onclick=()=>{tplCat=c;draw()};
+  }
+  const matches=reg.search(qIn.value,{category:tplCat,app:'wattlewrite'});
+  countInfo.textContent=matches.length+' template'+(matches.length===1?'':'s')+(prof.fullName?' · Auto-fills '+prof.fullName:' · Tip: set My Details to auto-fill');
+  if(!matches.length){
+   make(list,'p','No matching templates. Try a broader keyword or switch category.');
+   return;
+  }
+  for(const t of matches){
+   const item=make(list,'button');item.type='button';item.className='tpl-item';
+   item.innerHTML='<div class="tpl-item-top"><b>'+esc(t.title)+'</b><span class="tpl-item-meta">'+esc(t.kind)+'</span></div><small>'+esc(t.summary)+'</small>';
+   item.onclick=()=>openTemplateById(t.id);
+  }
+ }
+ qIn.oninput=draw;
+ draw();
+ setTimeout(()=>qIn.focus(),30);
+}
+
 function renderGallery(){
  const grid=id('galleryGrid');grid.replaceChildren();
  for(let tpl of TEMPLATES){
   const card=make(grid,'button');card.type='button';card.className='tpl-card';card.setAttribute('role','listitem');
   card.innerHTML='<div class="tpl-preview" aria-hidden="true">'+tpl.preview+'</div><strong>'+esc(tpl.name)+'</strong><small>'+esc(tpl.sub)+'</small>';
-  card.onclick=()=>openInEditor({id:'',title:tpl.title,text:tpl.text||'',html:tpl.html??null,source:'This device',driveId:''});
+  card.onclick=()=>{
+   const regId=REG_MAP[tpl.id];
+   if(regId&&window.WATTLE_TEMPLATES){openTemplateById(regId);return}
+   openInEditor({id:'',title:tpl.title,text:tpl.text||'',html:tpl.html??null,source:'This device',driveId:''});
+  };
  }
 }
 click('newDocBtn',()=>switchView('gallery'));
 click('galBack',()=>switchView('home'));
+click('galProfileBtn',openProfileModal);
+click('galBrowseBtn',openTemplatesModal);
 
 // Home View: Recent | Shared | Open
 function fmtDate(d){
@@ -541,6 +626,8 @@ function renderHome(){
    make(em,'p',qstr?'Try a different search word or open from another source.':'Australian English writing and proofreading — clean, fast, and 100% offline.');
    const r=make(em,'div');r.className='action-row';
    btn(r,'+ New document',()=>switchView('gallery'),'chip-btn primary');
+   btn(r,'Templates (200)',openTemplatesModal,'chip-btn');
+   btn(r,'My Details',openProfileModal,'chip-btn');
    btn(r,'Try a sample',openSample,'chip-btn');
    btn(r,'Open from device',()=>id('file').click(),'chip-btn');
   }
@@ -1206,7 +1293,8 @@ function docx(plain,html=''){
 function openExport(){
  popup('Export a copy');
  const n=title.value.replace(/[^\w .-]/g,'_')||'Draft',t=getText(),rich=getHtml();
- const h='<!doctype html><html lang="en-AU"><meta charset="utf-8"><title>'+esc(n)+'</title><body style="font:18px/1.7 system-ui,Georgia,serif;max-width:740px;margin:40px auto;padding:0 20px;color:#111827"><h1>'+esc(n)+'</h1>'+rich+'</body></html>';
+ const pcss=window.WATTLE_TEMPLATES?.printCss||'';
+ const h='<!doctype html><html lang="en-AU"><meta charset="utf-8"><title>'+esc(n)+'</title><style>'+pcss+'</style><body style="font:18px/1.7 system-ui,Georgia,serif;max-width:740px;margin:40px auto;padding:0 20px;color:#111827"><h1>'+esc(n)+'</h1>'+rich+'</body></html>';
  for(let [k,m] of [['docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document'],['txt','text/plain'],['md','text/markdown'],['html','text/html']]){
   btn(body,k.toUpperCase(),()=>{download(n+'.'+k,k==='docx'?docx(t,rich):k==='html'?h:t,m);sub.close()},k==='docx'?'green':'');
  }
@@ -1281,6 +1369,8 @@ function openMoreMenu(){
  btn(body,'Copy text',async()=>{try{await navigator.clipboard.writeText(getText());status('Copied.')}catch{status('Copy unavailable.')}sub.close()});
  btn(body,'Export / Print PDF',()=>{sub.close();openExport()});
  btn(body,'Templates gallery',()=>{sub.close();switchView('gallery')});
+ btn(body,'Browse 200 templates',openTemplatesModal);
+ btn(body,'My Details (auto-fill)',openProfileModal);
  btn(body,'My wording rules (80)',()=>{sub.close();openStylePairs()});
  btn(body,'Protected words',()=>{
   popup('Personal dictionary');make(body,'p','One word per line. Excluded from spelling and replacement suggestions.');
