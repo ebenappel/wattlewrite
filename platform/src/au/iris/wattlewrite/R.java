@@ -29,7 +29,8 @@ public final class R {
     public static final int tile=0x7f040000;
   }
   public static final class style {
-    public static final int WriteTheme=0x7f050000;
+    public static final int PopupTheme=0x7f050000;
+    public static final int WriteTheme=0x7f050001;
   }
   public static final class xml {
     public static final int widget=0x7f060000;

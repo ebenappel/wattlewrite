@@ -1,4 +1,4 @@
-Wattle Suite 1.1.0 | 13 December 2026 | Personal test release
+Wattle Suite | WattleWrite 2.0.0 | 14 December 2026
 
 Welcome to the Wattle Suite Installation Hub
 https://ebenappel.github.io/wattlesuite/install/
@@ -8,13 +8,13 @@ Use the installation hub for the currently published versions.
 
 Start with WattleWrite. Back up existing work first. You only need ONE copy of each app.
 
-ANDROID: Extract the chosen Android ZIP and open the APK. If using the full suite ZIP, the APK is in Android. Review the update prompt. Keep your old installation if Android refuses an update. Do not delete your data. The four APKs passed signature checks against the earlier builds.
+ANDROID: Extract the chosen Android ZIP and open the APK. Select text in Gmail, Word, WhatsApp or any app and tap "Check with WattleWrite" for one-tap Replace/Copy, or enable the optional Floating Overlay bubble (W + Mic) from the corner app switcher.
 
-WINDOWS: Extract the complete app folder somewhere permanent. Open index.html for the simplest option. The optional unsigned launcher opens that local page in Edge or Chrome. See Windows.txt in the app folder for desktop shortcuts. These are portable, not signed Setup installers. Keep the existing installed app until you have exported and checked your data. The publisher kit is for the maintainer only. It requires a trusted Windows code-signing certificate.
+WINDOWS: Extract the complete app folder somewhere permanent. Open index.html for the simplest option, or run WattleWrite.exe (compiled from platform/Launch.cs) for system-tray mode with global Ctrl+Alt+W quick check and paste-back. The publisher kit is for the maintainer only and requires a trusted Windows code-signing certificate.
 
-WEB: Web contains each numbered HTML and the same source as a text copy. Connected actions may need a hosted origin, existing accounts and network access. Storage is separate between Android, file paths and hosted apps.
+WEB: index.html is a single-file offline Australian English editor (`nspell`, `dictionary-en-au`, `fflate`). Connected Google Drive sync uses your optional $0 Wattle Google Bridge URL and token stored strictly in localStorage.
 
-WATTLEWRITE 1.1.0: The animated header respects reduced motion. The launcher and shortcut use a 3D still. Choose Improve for summarising, plain English, snippets, wording preferences, action items, spelling reports, text cleanup, outline, target and saved-draft backup. Select a passage first to limit text transformations. Review changes before accepting. Dictate is in the Android toolbar and depends on your speech service. The speech service may process audio online. Backup JSON is not encrypted. Store it privately.
+WATTLEWRITE 2.0.0: Clean white Microsoft Word Mobile-inspired interface (top blue bar removed) with subtle corner Wattle App Switcher (FileWorks, Iris, CineVault). Home bottom 3-tab bar (Recent | Shared | Open) with source labels and 3-dot menus, 2-column visual Template Gallery (9 templates), distraction-free white editor with floating rounded pill formatting toolbar above the keyboard, continuous Australian English dictation, Grammarly-style left-edge W + Mic floating assistant widget with one-tap Accept / Ignore / Add to Dictionary, and all offline features preserved (5 writing goals, extractive summariser, 80 custom wording pairs, 15-minute focus timer, outline navigation, WW1 JSON backups).
 
 IRIS 3.3.0: Today > Plan my day. Set priorities, tags, dates and checklist steps. Export dated tasks as an all-day calendar file. No automatic alerts are scheduled by this action.
 

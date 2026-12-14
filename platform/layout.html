@@ -1,18 +1,169 @@
 <button id="pen" hidden>Review writing</button>
 <dialog id="panel" aria-label="WattleWrite">
-<header><div class="brand">__LOGO__<b>WattleWrite</b></div><div class="bar"><button id="new" title="New document">New</button><button id="openFile">Open</button><button id="improve" class="green">Improve</button><button id="tools">Tools</button><button id="close" hidden>Close</button></div></header>
-<main>
-<div class="top"><input id="title" aria-label="Document name" maxlength="80" value="Untitled draft"><div class="bar"><button id="undo">Undo</button><button id="redo">Redo</button><button id="copy">Copy</button><button id="export" class="dark">Export</button><button id="apply" class="green" hidden>Apply to app</button></div></div>
-<div class="workspace">
-<section class="paper">
-<div class="bar rail"><select id="goal" aria-label="Writing goal"><option>Everyday</option><option>Professional</option><option>Plain English</option><option>Friendly</option><option>Academic</option></select><button id="focus">Focus</button><button id="read">Listen</button><button id="timer">15:00</button><button id="stamp">Save draft</button></div>
-<textarea id="editor" aria-label="Writing editor" lang="en-AU" spellcheck="true" placeholder="Start writing, paste a message or open a document…" maxlength="300000"></textarea>
-<div class="foot"><span id="stats"></span><button id="sample">Try a sample</button><button id="analyse" class="green">Review</button></div>
-</section>
-<aside><div class="tabs"><button data-tab="Review" aria-pressed="true">Review</button><button data-tab="Insights">Insights</button><button data-tab="Library">Library</button></div><div id="content"></div></aside>
+<!-- HOME VIEW -->
+<div id="homeView" class="view">
+ <header class="wbar">
+  <div class="wbar-left">
+   <button id="switcherBtn" class="icon-btn switcher-btn" aria-label="Wattle Suite apps" title="Wattle Suite apps" aria-haspopup="menu" aria-expanded="false"></button>
+   <span class="wordmark">WattleWrite</span>
+  </div>
+  <div class="wbar-right">
+   <button id="homeBridgeBtn" class="icon-btn" aria-label="Google Bridge & Cloud" title="Google Bridge & Cloud"></button>
+   <button id="newDocBtn" class="plus-btn" aria-label="New document" title="New document"></button>
+  </div>
+ </header>
+ <div class="home-search-wrap">
+  <input id="homeSearch" type="search" aria-label="Search documents" placeholder="Search documents, Drive or Gmail…">
+ </div>
+ <div id="homeList" class="home-list" role="region" aria-label="Documents"></div>
+ <nav id="homeTabs" class="bottom-tabs" aria-label="Home sections">
+  <button data-htab="recent" aria-selected="true"></button>
+  <button data-htab="shared" aria-selected="false"></button>
+  <button data-htab="open" aria-selected="false"></button>
+ </nav>
 </div>
-<div id="status" role="status">Australian English · Local checks · No account needed</div>
-</main>
-<input id="file" type="file" accept=".md,.txt,.csv,.html,.htm,.docx,.json,.log" hidden>
-<dialog id="sub"><div class="top"><b id="heading"></b><button id="back">Done</button></div><div id="body"></div></dialog>
+
+<!-- TEMPLATE GALLERY VIEW -->
+<div id="galleryView" class="view" hidden>
+ <header class="wbar">
+  <div class="wbar-left">
+   <button id="galBack" class="icon-btn" aria-label="Back to Home" title="Back"></button>
+   <span class="wordmark">New document</span>
+  </div>
+  <div class="wbar-right">
+   <button id="galSwitcherBtn" class="icon-btn switcher-btn" aria-label="Wattle Suite apps" title="Wattle Suite apps"></button>
+  </div>
+ </header>
+ <div id="galleryGrid" class="gallery-wrap" role="list" aria-label="Document templates"></div>
+</div>
+
+<!-- CLEAN EDITOR VIEW -->
+<div id="editorView" class="view" hidden>
+ <header id="edBar" class="wbar ed-bar">
+  <div class="wbar-left">
+   <button id="edDone" class="icon-btn done-btn" aria-label="Done and save" title="Done"></button>
+   <button id="edSwitcher" class="icon-btn switcher-btn compact-switcher" aria-label="Wattle Suite apps" title="Wattle Suite apps"></button>
+  </div>
+  <div class="wbar-right ed-actions">
+   <button id="edReview" class="icon-btn" aria-label="Review and proofread" title="Proofread"></button>
+   <button id="edCloud" class="icon-btn" aria-label="Cloud and backup" title="Cloud & Backup"></button>
+   <button id="edSearch" class="icon-btn" aria-label="Search document" title="Search"></button>
+   <button id="edUndo" class="icon-btn" aria-label="Undo" title="Undo"></button>
+   <button id="edMore" class="icon-btn" aria-label="More options" title="More"></button>
+  </div>
+ </header>
+ <div id="findBar" class="find-bar" hidden>
+  <input id="findInput" type="search" aria-label="Find in document" placeholder="Find…">
+  <input id="replaceInput" type="text" aria-label="Replace with" placeholder="Replace…">
+  <span id="findCount" class="find-count"></span>
+  <button id="findNext" class="chip-btn" type="button">Next</button>
+  <button id="replaceAllBtn" class="chip-btn" type="button">Replace all</button>
+  <button id="findClose" class="icon-btn sm" type="button" aria-label="Close search"></button>
+ </div>
+ <div class="canvas-scroll" id="canvasScroll">
+  <article class="doc-sheet">
+   <div class="doc-head">
+    <input id="title" aria-label="Document title" maxlength="120" value="Untitled document" placeholder="Document title">
+    <div class="doc-meta">
+     <span id="sourceTag" class="meta-pill">This device</span>
+     <select id="goal" class="goal-select" aria-label="Writing goal">
+      <option>Everyday</option>
+      <option>Professional</option>
+      <option>Plain English</option>
+      <option>Friendly</option>
+      <option>Academic</option>
+     </select>
+     <button id="timerChip" class="meta-pill timer-chip" type="button" hidden>15:00</button>
+     <button id="apply" class="chip-btn primary" type="button" hidden>Apply to app</button>
+    </div>
+   </div>
+   <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document editor" lang="en-AU" spellcheck="true" data-placeholder="Start writing, tap the mic to dictate, or paste text…"></div>
+   <div class="doc-foot">
+    <span id="stats">0 words</span>
+    <span id="status" role="status">Australian English · Offline</span>
+   </div>
+  </article>
+ </div>
+
+ <!-- DICTATION LIVE BANNER -->
+ <div id="dictBanner" class="dict-banner" hidden>
+  <span class="dict-dot"></span>
+  <span id="dictText">Listening (en-AU)…</span>
+  <button id="dictStop" type="button" class="chip-btn">Stop</button>
+ </div>
+
+ <!-- FLOATING ROUNDED PILL FORMATTING BAR -->
+ <div id="fmtWrap" class="fmt-wrap">
+  <div id="fmtPopover" class="fmt-popover" hidden></div>
+  <div id="fmtPill" class="fmt-pill" role="toolbar" aria-label="Formatting toolbar"></div>
+ </div>
+
+ <!-- GRAMMARLY-STYLE LEFT-EDGE FLOATING ASSISTANT WIDGET -->
+ <div id="assistPill" class="assist-pill" aria-label="WattleWrite assistant">
+  <button id="assistW" class="assist-w" type="button" aria-label="Open WattleWrite suggestions">
+   <span class="assist-letter">W</span>
+   <span id="assistBadge" class="assist-badge" hidden>0</span>
+  </button>
+  <button id="assistMic" class="assist-mic" type="button" aria-label="Dictate with microphone"></button>
+ </div>
+
+ <!-- FLOATING CORRECTION CARD / BOTTOM SHEET -->
+ <section id="assistSheet" class="assist-sheet" aria-label="Writing suggestions" hidden>
+  <div class="sheet-handle"><span></span></div>
+  <div class="sheet-head">
+   <div class="sheet-brand">
+    <span class="mini-w">W</span>
+    <div>
+     <strong id="sheetTitle">WattleWrite Assistant</strong>
+     <small id="sheetSub">Australian English · Local</small>
+    </div>
+   </div>
+   <div class="sheet-tabs" role="tablist">
+    <button data-stab="issues" aria-selected="true" type="button">Fixes</button>
+    <button data-stab="snippets" aria-selected="false" type="button">Snippets</button>
+    <button data-stab="insights" aria-selected="false" type="button">Insights</button>
+   </div>
+   <button id="sheetClose" class="icon-btn sm" type="button" aria-label="Close suggestions"></button>
+  </div>
+  <div id="sheetFilters" class="sheet-filters"></div>
+  <div id="sheetBody" class="sheet-body"></div>
+ </section>
+</div>
+
+<!-- COMPACT CROSS-APP POPUP MODE (Android PROCESS_TEXT / Overlay / Windows Hotkey) -->
+<div id="popupView" class="view popup-view" hidden>
+ <div class="popup-card">
+  <header class="popup-head">
+   <div class="sheet-brand">
+    <span class="mini-w">W</span>
+    <div>
+     <strong>WattleWrite Check</strong>
+     <small id="popSub">Australian English · Offline</small>
+    </div>
+   </div>
+   <div class="wbar-right">
+    <span id="popCount" class="meta-pill">0 issues</span>
+    <button id="popFullBtn" class="chip-btn" type="button" title="Open in full editor">Full app</button>
+    <button id="popClose" class="icon-btn sm" type="button" aria-label="Close"></button>
+   </div>
+  </header>
+  <textarea id="popEditor" class="pop-editor" lang="en-AU" spellcheck="true" placeholder="Paste or type text to check…"></textarea>
+  <div id="popIssues" class="pop-issues"></div>
+  <footer class="popup-foot">
+   <button id="popFixAll" class="chip-btn" type="button" hidden>Accept all</button>
+   <button id="popCopy" class="chip-btn" type="button">Copy</button>
+   <button id="popReplace" class="chip-btn primary" type="button">Replace</button>
+  </footer>
+ </div>
+</div>
+
+<!-- SUBTLE CORNER APP SWITCHER POPOVER -->
+<div id="switcherMenu" class="switcher-menu" role="menu" hidden></div>
+
+<!-- HIDDEN FILE INPUT & MODAL DIALOG -->
+<input id="file" type="file" accept=".md,.txt,.csv,.html,.htm,.docx,.json,.log,.eml" hidden>
+<dialog id="sub" aria-labelledby="heading">
+ <div class="sub-head"><b id="heading"></b><button id="back" class="chip-btn" type="button">Done</button></div>
+ <div id="body" class="sub-body"></div>
+</dialog>
 </dialog>
