@@ -22,9 +22,9 @@ while read app ver src path;do
  printf '%s,%s,%s\n' "$app" "$ver" "$path" >> "$kit/apps.csv"
 done <<END
 WattleWrite 2.0.0 site wattlewrite
-Iris 3.3.0 /tmp/pub iris
-FileWorks 3.6.0 /tmp/pub/fileworks iris/fileworks
-CineVault v195 /tmp/cv cinevault
+Iris 4.0.0 /tmp/pub iris
+FileWorks 4.0.0 /tmp/pub/fileworks iris/fileworks
+CineVault v196 /tmp/cv cinevault
 END
 (cd "$kit" && find build -type f -print0 | sort -z | xargs -0 sha256sum > inputs.sha256)
 echo "Prepared $kit. On Windows run Sign-Suite.ps1 to create verified release installers."

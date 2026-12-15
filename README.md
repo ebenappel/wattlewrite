@@ -16,11 +16,11 @@ WEB: index.html is a single-file offline Australian English editor (`nspell`, `d
 
 WATTLEWRITE 2.0.0: Clean white Microsoft Word Mobile-inspired interface (top blue bar removed) with subtle corner Wattle App Switcher (FileWorks, Iris, CineVault). Home bottom 3-tab bar (Recent | Shared | Open) with source labels and 3-dot menus, 2-column visual Template Gallery (9 templates), distraction-free white editor with floating rounded pill formatting toolbar above the keyboard, continuous Australian English dictation, Grammarly-style left-edge W + Mic floating assistant widget with one-tap Accept / Ignore / Add to Dictionary, and all offline features preserved (5 writing goals, extractive summariser, 80 custom wording pairs, 15-minute focus timer, outline navigation, WW1 JSON backups).
 
-IRIS 3.3.0: Today > Plan my day. Set priorities, tags, dates and checklist steps. Export dated tasks as an all-day calendar file. No automatic alerts are scheduled by this action.
+IRIS 4.0.0: Today > Plan my day. Set priorities, tags, dates and checklist steps. Export dated tasks as an all-day calendar file. No automatic alerts are scheduled by this action.
 
-FILEWORKS 3.6.0: Batch organiser > Choose files. Preview new names, optionally skip exact duplicates and download the ZIP. Original files stay untouched. Maximum 100 original files and 12 MB total.
+FILEWORKS 4.0.0: Batch organiser > Choose files. Preview new names, optionally skip exact duplicates and download the ZIP. Original files stay untouched. Maximum 100 original files and 12 MB total.
 
-CINEVAULT v195: Catalogue > Movie night, near the catalogue filters. Use your existing filters first, shortlist or randomly choose from matches, then save the list or export an all-day calendar file. Save the shortlist before closing. No ratings or watch data are changed.
+CINEVAULT v196: Catalogue > Movie night, near the catalogue filters. Use your existing filters first, shortlist or randomly choose from matches, then save the list or export an all-day calendar file. Save the shortlist before closing. No ratings or watch data are changed.
 
 EMAIL: Extract the signature folder. Open Email-signature.html and copy its rendered contents into your email signature settings. Use the static copy if your mail client blocks animation. No email account was modified.
 
