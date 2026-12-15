@@ -21,7 +21,7 @@ const templatesSrc = fs.readFileSync(path.join(__dirname, 'templates.js'), 'utf8
 // Strip ES import lines from editor.js and splice features.js + apps.js at // EXTENSIONS
 const appBody = editorSrc
  .replace(/^import .*?;\r?\n/gm, '')
- .replace('// EXTENSIONS', featuresSrc + '\n' + appsSrc);
+ .replace('// EXTENSIONS', () => featuresSrc + '\n' + appsSrc);
 
 // Locate offline vendor bundle (nspell + fflate + dictionary-en-au)
 function loadVendorBlock() {
@@ -71,6 +71,14 @@ const finalHtml = [
  bundle,
  '</script><script>if(location.protocol==="https:"&&location.host==="ebenappel.github.io"&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});</script></body></html>'
 ].join('');
+
+// Verify // EXTENSIONS splice did not corrupt calendar() ICS escaping
+if (finalHtml.includes('\\// EXTENSIONS')) {
+ throw new Error('Build verification failed: built output contains corrupted "\\\\// EXTENSIONS" replacement.');
+}
+if (!/\.replace\(\/\[;,\]\/g,\s*['"]\\\\\$&['"]\)/.test(finalHtml)) {
+ throw new Error('Build verification failed: calendar() ICS escape sequence ".replace(/[;,]/g" is missing "\\$&".');
+}
 
 fs.writeFileSync(outFile, finalHtml, 'utf8');
 console.log('Built', outFile, '(' + finalHtml.length + ' bytes)');
