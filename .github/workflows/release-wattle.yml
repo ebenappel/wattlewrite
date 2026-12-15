@@ -10,6 +10,17 @@ on:
   push:
     tags:
       - 'wattle-*'
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'platform/**'
+      - '.github/workflows/release-wattle.yml'
+
+concurrency:
+  group: release-wattlewrite-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -85,8 +96,27 @@ jobs:
             dist/WattleWrite-*.apk
             dist/WattleWrite-*-Android.zip
 
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      windows: ${{ steps.f.outputs.windows }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: f
+        run: |
+          W=false
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" || "${{ github.ref }}" == refs/tags/* ]]; then
+            W=true
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^platform/(windows/|Launch\.cs|Shortcut\.ps1|package\.nsi)'; then
+            W=true
+          fi
+          echo "windows=${W}" >> "$GITHUB_OUTPUT"
+
   build-windows:
-    needs: meta
+    needs: [meta, changes]
+    if: needs.changes.outputs.windows == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -116,6 +146,7 @@ jobs:
 
   publish-release:
     needs: [meta, build-android, build-windows]
+    if: ${{ !cancelled() && needs.build-android.result == 'success' && (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -132,21 +163,35 @@ jobs:
           VER="${{ needs.meta.outputs.ver }}"
           TAG="${{ needs.meta.outputs.tag }}"
           cd dist
-          sha256sum "WattleWrite-${VER}.apk" "WattleWrite-${VER}-Android.zip" "WattleWrite-${VER}-Windows.zip" > SHA256SUMS.txt
+          FILES=()
+          for f in "WattleWrite-${VER}.apk" "WattleWrite-${VER}-Android.zip" "WattleWrite-${VER}-Windows.zip"; do
+            [ -f "$f" ] && FILES+=("$f")
+          done
+          sha256sum "${FILES[@]}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" \
-              "WattleWrite-${VER}.apk" \
-              "WattleWrite-${VER}-Android.zip" \
-              "WattleWrite-${VER}-Windows.zip" \
+              "${FILES[@]}" \
               SHA256SUMS.txt \
               --clobber
           else
             gh release create "$TAG" \
-              "WattleWrite-${VER}.apk" \
-              "WattleWrite-${VER}-Android.zip" \
-              "WattleWrite-${VER}-Windows.zip" \
+              "${FILES[@]}" \
               SHA256SUMS.txt \
               --title "WattleWrite ${VER}" \
               --notes "Automated WattleWrite ${VER} release (Android APK, Android ZIP, Windows portable ZIP, and SHA-256 checksums)."
           fi
+
+      - name: Notify via ntfy (optional)
+        if: ${{ always() && needs.build-android.result == 'success' }}
+        continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl -fsS -m 15 -X POST "https://ntfy.sh/${NTFY_TOPIC}" \
+              -H "Title: WattleWrite Ready" \
+              -H "Click: https://github.com/ebenappel/wattlewrite/releases/latest" \
+              -d "New WattleWrite APK is live on GitHub Releases" >/dev/null || true
+          fi
+          exit 0

@@ -1,5 +1,12 @@
 # AGENTS.md — WattleWrite (`ebenappel/wattlewrite`)
 
+## No Local Builds (Quota Shield)
+**All AI agents: never build locally.** Agent quotas are limited; GitHub Actions does the heavy lifting.
+- NEVER run local Android APK builds, `aapt2`, `zipalign`, `apksigner`, `apt-get`, Mono (`mcs`), or headless Chromium/Playwright in agent sessions.
+- Only run fast static checks (e.g. `node --check` on JS, YAML lint).
+- Leave all APK/Windows compilation and verification to `.github/workflows/release-wattle.yml` (auto-runs on merge to `main`).
+- Never touch or commit to `ebenappel/iris-data`.
+
 ## Overview
 Serves two roles in the **Wattle Suite** (`1.1.0`):
 1. **Hosted PWA (`index.html`, `manifest.json`, `sw.js`)**: WattleWrite `1.1.0` (`https://ebenappel.github.io/wattlewrite/`), an offline-capable, local-first Australian English writing and review editor (Hunspell `en_AU` spellcheck via `nspell`, grammar/clarity/passive/consistency/custom-style-pair checks, Insights, local draft library with version history & JSON backup, DOCX/HTML/MD/TXT/PDF export, DOCX import, snippets, outline, cleanup, focus mode, TTS, optional dictation).
